@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Der Fall Heiserer Hahn – das Krimispiel</title>
+<style>
+:root{--nacht:#141a3a;--blau:#232c5c;--schnee:#f4f7ff;--gold:#ffc43d;--rot:#e5484d;--gruen:#2fbf71;--holz:#8a5530;--holz2:#5f3a20;--papier:#fdf3da;--tinte:#2a1e14}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Avenir Next","Trebuchet MS",system-ui,sans-serif;background:radial-gradient(circle at 50% -10%,#3b4a8c,var(--nacht) 60%);background-attachment:fixed;color:var(--schnee);min-height:100vh;line-height:1.45}
+h1,h2,h3,.btn,.hud,.schild{font-family:"Chalkboard SE","Marker Felt","Comic Sans MS","Trebuchet MS",sans-serif}
+#schnee{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#schnee i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,105vh)}}
+main{position:relative;z-index:1;max-width:58rem;margin:0 auto;padding:.8rem .8rem 1.5rem}
+.hud{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-bottom:.6rem}
+.hud .links{margin-right:auto}
+.hud button,.hud span{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3);border-radius:2rem;padding:.35rem .8rem;font-size:.95rem;font-family:inherit}
+.hud button{cursor:pointer}
+.btn{display:inline-block;cursor:pointer;border:0;border-radius:1rem;background:var(--gold);color:var(--tinte);font-size:1.15rem;font-weight:700;padding:.7rem 1.4rem;box-shadow:0 5px 0 #b8860b;margin:.35rem .35rem .35rem 0}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b8860b}
+.btn.zwei{background:#fff;box-shadow:0 5px 0 #9aa3c7}
+.btn.an{background:var(--gruen);box-shadow:0 5px 0 #1c7f4a;color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.tafel{background:var(--papier);color:var(--tinte);border:6px solid var(--holz);border-radius:1.2rem;padding:1rem 1.2rem;box-shadow:0 12px 30px rgba(0,0,0,.45);margin:.8rem 0}
+.frisch .tafel{animation:rein .35s ease-out}
+@keyframes rein{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.schild{display:inline-block;background:linear-gradient(var(--holz),var(--holz2));color:#ffe9b8;border-radius:.8rem;padding:.3rem 1.1rem;font-size:1.45rem;box-shadow:0 5px 12px rgba(0,0,0,.4);margin:0}
+.mitte{text-align:center}
+.titel{font-size:clamp(2.4rem,9vw,4.6rem);margin:.1em 0;color:var(--gold);text-shadow:0 4px 0 #7a3b00,0 8px 18px rgba(0,0,0,.6);transform:rotate(-2deg)}
+svg{max-width:100%;height:auto;display:block}
+.szene svg{margin:0 auto;border-radius:1rem;width:100%}
+.leute{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:.6rem;margin:.6rem 0}
+.karte{background:linear-gradient(#fff,#e8ecff);border:4px solid var(--gold);border-radius:1rem;color:var(--tinte);padding:.4rem;text-align:center;cursor:pointer;position:relative;font:inherit}
+.karte b{display:block;font-size:.95rem}
+.karte small{display:block;font-size:.75rem;line-height:1.3}
+.karte.wahl{border-color:var(--gruen);box-shadow:0 0 0 4px var(--gruen)}
+.karte.gehoert::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--gruen);font-size:1.5rem;font-weight:900}
+.stempel{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-14deg);border:3px solid var(--rot);color:var(--rot);background:rgba(255,255,255,.85);padding:0 .4rem;font-weight:800;border-radius:.3rem;font-size:.8rem;white-space:nowrap}
+.blase{background:#fff;color:var(--tinte);border:3px solid var(--tinte);border-radius:1.4rem;padding:.7rem 1rem;position:relative;flex:1}
+.blase::before{content:"";position:absolute;left:-14px;top:28px;border:8px solid transparent;border-right-color:var(--tinte)}
+.sprech{display:flex;gap:1rem;align-items:flex-start;margin:.6rem 0}
+.sprech>svg{width:96px;flex:none}
+.satz{cursor:pointer;border-radius:.3rem;padding:0 .15rem}
+.satz:hover{background:#ffe58a}
+.wort{font:inherit;font-size:1.1rem;background:none;border:0;border-bottom:3px dotted transparent;cursor:pointer;padding:.15rem .1rem;color:inherit}
+.zettel mark{background:#ffb3b3;border-radius:.2rem;padding:0 .15rem}
+.wort.an{background:#ffd6d6;border-bottom-color:var(--rot)}
+.zettel{background:#fff8b8;color:#2a2a2a;padding:.8rem 1rem;box-shadow:3px 6px 12px rgba(0,0,0,.3);transform:rotate(-1deg);margin:.8rem 0;font-family:"Bradley Hand","Segoe Print","Chalkboard SE",cursive;position:relative}
+.zettel:nth-of-type(even){transform:rotate(1.2deg);background:#d9f3ff}
+.zettel.ok{background:#d6f7d9}
+.zettel::before{content:"📌";position:absolute;top:-12px;left:45%}
+input,textarea{font:inherit;font-size:1.1rem;border:3px solid var(--holz);border-radius:.6rem;padding:.35rem .5rem;background:#fff;color:var(--tinte);max-width:100%}
+textarea{width:100%}
+input.ok{border-color:var(--gruen);background:#e3f9ea}
+.meldung{font-weight:700;min-height:1.6em;margin:.4rem 0}
+.meldung.gut{color:#167a44}.meldung.schlecht{color:#b3262b}
+.wackel{animation:wackel .4s}
+@keyframes wackel{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.haxl{display:flex;gap:.7rem;align-items:center;margin-top:.8rem}
+.haxl>svg{width:74px;flex:none}
+.haus{max-width:46rem;margin:0 auto}
+.dach{height:110px;background:linear-gradient(#fff 0 18%,#a8402f 18%);clip-path:polygon(50% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:.4rem}
+.stock{display:grid;gap:6px;background:var(--holz2);border:6px solid var(--holz2);border-top-width:0}
+.raum{font:inherit;color:var(--tinte);min-height:128px;border:0;border-radius:.3rem;cursor:pointer;background:repeating-linear-gradient(90deg,#f6dfae 0 26px,#f1d59b 26px 28px);border-bottom:14px solid var(--holz);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;padding:.4rem;position:relative}
+.raum .ic{font-size:2.6rem;line-height:1}
+.raum b{font-family:"Chalkboard SE","Trebuchet MS",sans-serif}
+.raum.zu,.raum.deko{filter:grayscale(.8) brightness(.6)}
+.raum.neu{animation:puls 1.3s infinite;z-index:1}
+.raum.keller{background:repeating-linear-gradient(0deg,#9aa0b5 0 24px,#868ca3 24px 27px)}
+@keyframes puls{50%{box-shadow:0 0 0 7px var(--gold),0 0 28px var(--gold)}}
+.sterne{color:#e59500;letter-spacing:2px}
+.lied p{font-size:1.15rem;margin:.5rem 0;padding:.5rem .8rem;border-radius:.8rem;background:#fff}
+.lied .zeile{border-radius:.3rem;padding:0 .2rem}
+.lied .zeile.jetzt{background:var(--gold);font-weight:700}
+.code{display:flex;flex-wrap:wrap;gap:.6rem}
+.code label{display:flex;flex-direction:column;align-items:center;font-family:"Courier New",monospace;font-weight:700;font-size:1.2rem}
+.code input{width:9.5ch;text-align:center;font-size:1rem}
+.chip{font:inherit;font-weight:700;background:#ffe58a;border:2px solid var(--holz);border-radius:.6rem;padding:.1rem .5rem;cursor:pointer;margin:0 .15rem}
+.chip.ok{background:#bdf0cd;border-color:var(--gruen);cursor:default}
+.chip.aktiv{background:var(--gold);box-shadow:0 0 0 3px var(--holz)}
+.beweis{display:block;width:100%;text-align:left;font:inherit;background:#fff;color:var(--tinte);border:3px solid #c9b48a;border-radius:.8rem;padding:.5rem .8rem;margin:.35rem 0}
+button.beweis{cursor:pointer}
+.beweis.wahl{border-color:var(--rot);background:#ffe9e9}
+.konfetti{position:fixed;top:-12px;width:10px;height:16px;z-index:5;animation:fall 2.4s ease-in forwards;pointer-events:none}
+footer{position:relative;z-index:1;max-width:58rem;margin:0 auto;padding:0 .8rem 2rem;font-size:.85rem;color:#c9d0ee}
+footer summary{cursor:pointer;text-align:center}
+footer a{color:#ffd76a}
+.ofen{width:170px;margin:.5rem auto}
+#toasts{position:fixed;left:.6rem;right:.6rem;bottom:.6rem;z-index:6;pointer-events:none}
+@media (max-width:560px){.stock{grid-template-columns:1fr 1fr!important}.sprech>svg{width:64px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="schnee" aria-hidden="true"></div>
+<main id="app"></main>
+<div id="toasts" role="status"></div>
+<footer>
+<details>
+<summary>Datenschutz und Offenlegung</summary>
+<p><b>Kurz gesagt:</b> Keine Konten, keine Cookies, keine Werbung, kein Tracking.</p>
+<p><b>Auf deinem Gerät:</b> Spielstand, Sterne, Beweise und das, was du eintippst (Antworten, Liedstrophe, Schlussrede), werden nur im Speicher deines Browsers abgelegt (<code>localStorage</code>, Schlüssel <code>jodler.v1</code>). Das verlässt dein Gerät nicht. Löschen kannst du es mit „↺ Neu“ oben im Spiel oder in den Browser-Einstellungen. Schreib bitte keine Namen in die Textfelder.</p>
+<p><b>Hosting:</b> Liegt die Seite im Internet, dann bei GitHub Pages (GitHub Inc., USA, ein Unternehmen von Microsoft). Beim Aufruf verarbeitet GitHub technisch nötige Daten wie die IP-Adresse in Server-Protokollen. Mehr dazu in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von GitHub</a>. Es wird nichts von anderen Diensten geladen. Beschweren kannst du dich bei der <a href="https://www.dsb.gv.at/" target="_blank" rel="noopener noreferrer">Österreichischen Datenschutzbehörde</a>.</p>
+<p><b>Inhalte:</b> Geschichte, Figuren, Zeichnungen, Aufgaben und Liedtext sind selbst erstellt und erfunden, mit Unterstützung von Claude (Anthropic). Die Melodie ist die alte Volksweise „Bruder Jakob“. Ähnlichkeiten mit wirklichen Personen sind zufällig.</p>
+<p><b>Offenlegung nach § 25 Mediengesetz:</b> Medieninhaber: Mag. Harald Schmidt, Pressbaum. Nichtkommerzielles Lernangebot, privat erstellt (kein Angebot der Schule).</p>
+</details>
+</footer>
+<script>
+'use strict';
+const KEY='jodler.v1';
+const $=s=>document.querySelector(s);
+
+/* ---------- Figuren (selbst gezeichnet) ---------- */
+const P={
+ resi:{n:'Resi Schmalzl',r:'Wirtin',motiv:'Brummer hat 47 Nächte nicht bezahlt.',body:'#2e6b4f',skin:'#f6c9a3'},
+ adel:{n:'Adelheid Triller',r:'Jodellehrerin',motiv:'Brummer hat ihr Lied gestohlen.',body:'#7a3f98',skin:'#f3d0b5'},
+ franz:{n:'Franz Stempel',r:'Briefträger',motiv:'Brummer wollte ihn nicht beim Wettjodeln antreten lassen.',body:'#f2b705',skin:'#efc19a'},
+ bohrer:{n:'Dr. Kilian Bohrer',r:'Zahnarzt',motiv:'Brummer schuldet ihm einen Goldzahn.',body:'#eef2f7',skin:'#f5cbb0'},
+ gustl:{n:'Gustl Groschen',r:'Managerin',motiv:'Verwaltet Brummers Geld. Er hat ihr heuer den Urlaub gestrichen.',body:'#127c84',skin:'#f8d2b0'},
+ brummer:{n:'Bruno Brummer',r:'Kammersänger',body:'#1c1c22',skin:'#f4b9a0'},
+ haxl:{n:'Inspektorin Haxl',r:'ohne Stimme',body:'#8a6a45',skin:'#f4cbac'}
+};
+const C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const E=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const Q=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const L=(d,f='#3a2418',w=2.5)=>`<path d="${d}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linecap="round"/>`;
+function face(id){
+  const p=P[id];
+  let back='',front='';
+  const eyes=C(40,52,3.4,'#2a1e14')+C(60,52,3.4,'#2a1e14')+C(41,51,1,'#fff')+C(61,51,1,'#fff');
+  let mouth=L('M41 67 q9 8 18 0');
+  if(id==='resi'){back=C(50,19,13,'#7a4a26');front=Q('M21 50 Q22 20 50 20 Q78 20 79 50 Q66 30 50 33 Q34 30 21 50Z','#7a4a26')+C(33,63,5,'#f08a7e')+C(67,63,5,'#f08a7e')+Q('M36 92 h28 l6 28 h-40Z','#fff')+C(44,104,4,'#c4262e')+C(55,112,3,'#c4262e')+C(59,100,2,'#c4262e');mouth=Q('M39 66 q11 14 22 0Z','#8b2a2a');}
+  if(id==='adel'){back=E(50,24,26,22,'#c9c9d6')+Q('M66 12 q22-14 18 8 q-8-2-18 2Z','#2fbf71');front=Q('M22 48 Q28 24 50 28 Q72 24 78 48 Q70 36 50 38 Q30 36 22 48Z','#c9c9d6')+C(22,64,3.5,'#ffc43d')+C(78,64,3.5,'#ffc43d');mouth=E(50,70,6,8,'#7a1f2b');}
+  if(id==='franz'){front=Q('M22 36 Q24 14 50 14 Q76 14 78 36Z','#f2b705')+Q('M20 35 h60 v6 h-60Z','#222')+C(50,26,5,'#222')+C(50,26,2,'#f2b705')+Q('M36 66 q14-10 28 0 q-14 2-28 0Z','#8a4b23')+C(34,60,1,'#b5734a')+C(38,62,1,'#b5734a')+C(64,61,1,'#b5734a');mouth=L('M43 72 q7 4 14 0');}
+  if(id==='bohrer'){back=C(22,50,8,'#9a8a7a')+C(78,50,8,'#9a8a7a');front=L('M23 34 Q50 24 77 34','#555',4)+C(50,29,10,'#cfe6ff','stroke="#555" stroke-width="3"')+C(50,29,2.5,'#555')+C(40,52,9,'none','stroke="#333" stroke-width="2.5"')+C(60,52,9,'none','stroke="#333" stroke-width="2.5"')+L('M49 52 h2','#333')+Q('M76 40 q5 8 0 11 q-5-3 0-11Z','#7cc6ff')+L('M50 92 v28','#c5ccd6');mouth=L('M40 70 q5-5 10 0 t10 0');}
+  if(id==='gustl'){back=Q('M18 50 Q16 14 50 16 Q84 14 82 50 L82 78 Q74 84 70 76 L30 76 Q26 84 18 78Z','#f0c25a');front=Q('M22 46 Q30 20 62 22 Q76 28 78 44 Q56 34 22 46Z','#f0c25a')+`<g fill="none" stroke="#d6336c" stroke-width="2.5"><rect x="30" y="45" width="18" height="13" rx="4"/><rect x="52" y="45" width="18" height="13" rx="4"/><path d="M48 50h4"/></g>`+[36,43,50,57,64].map((x,i)=>C(x,[91,95,97,95,91][i],3,'#fff','stroke="#bbb"')).join('');}
+  if(id==='brummer'){front=Q('M22 42 Q24 18 52 20 Q80 20 78 42 Q62 28 22 42Z','#111')+Q('M50 63 Q30 54 14 66 Q24 76 38 70 Q46 68 50 66 Q54 68 62 70 Q76 76 86 66 Q70 54 50 63Z','#2a1a10')+Q('M50 90 l-14-7 v14Z M50 90 l14-7 v14Z','#c4262e');mouth=E(50,74,5,3,'#7a1f2b');}
+  if(id==='haxl'){front=Q('M16 36 Q50 26 84 36 Q50 44 16 36Z','#6b4a2a')+Q('M28 35 Q28 10 50 14 Q72 10 72 35Z','#6b4a2a')+L('M29 30 h42','#3b2814',4)+C(50,60,6,'#e5484d')+Q('M26 88 q24 14 48 0 l2 10 q-26 14-52 0Z','#e5484d');mouth=L('M42 72 q8-4 16 0');}
+  return `<svg viewBox="0 0 100 120" role="img" aria-label="${p.n}">${back}${Q('M12 120 Q14 88 50 86 Q86 88 88 120Z',p.body,'stroke="#0003" stroke-width="2"')}${E(50,54,29,32,p.skin,'stroke="#0002" stroke-width="2"')}${eyes}${L('M34 43 q6-4 12 0')}${L('M54 43 q6-4 12 0')}${mouth}${front}</svg>`;
+}
+
+/* ---------- Szenen ---------- */
+const himmel=(inhalt,w=400,h=220)=>`<svg viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#1b2450"/>${inhalt}</svg>`;
+const berge=C(340,40,20,'#fdf0b0')+C(348,34,17,'#1b2450')+Q('M0 170 L70 70 L130 150 L220 50 L320 160 L360 110 L400 150 V220 H0Z','#3c4a86')+Q('M70 70 L52 96 L70 88 L90 97Z M220 50 L196 78 L220 68 L246 79Z','#fff')+Q('M0 185 Q100 160 200 182 T400 178 V220 H0Z','#eef3ff');
+const gasthof=himmel(berge+Q('M130 190 V120 H270 V190Z','#8a5530')+Q('M115 124 L200 70 L285 124Z','#a8402f')+L('M118 122 L200 70 L282 122','#fff',9)+[145,185,225].map(x=>`<rect x="${x}" y="132" width="26" height="22" fill="#ffd76a" stroke="#5f3a20" stroke-width="3"/>`).join('')+'<rect x="188" y="162" width="24" height="28" fill="#5f3a20"/><rect x="152" y="104" width="96" height="16" rx="4" fill="#fdf3da"/><text x="200" y="116" font-size="10" text-anchor="middle" fill="#2a1e14">Zum heiseren Hahn</text>');
+const figur=(id,x,y,w)=>face(id).replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${w*1.2}" `);
+const uhr=(min,x,y,r)=>{const hw=(min/720)*360,mw=(min%60)*6;return C(x,y,r+5,'#8a5530')+C(x,y,r,'#fdf3da')+[0,90,180,270].map(a=>`<path d="M${x} ${y-r+2}v5" stroke="#2a1e14" stroke-width="2" transform="rotate(${a} ${x} ${y})"/>`).join('')+`<path d="M${x} ${y}v${-r*.5}" stroke="#2a1e14" stroke-width="4" stroke-linecap="round" transform="rotate(${hw} ${x} ${y})"/><path d="M${x} ${y}v${-r*.8}" stroke="#2a1e14" stroke-width="2.5" stroke-linecap="round" transform="rotate(${mw} ${x} ${y})"/>`+C(x,y,2.5,'#c4262e');};
+const INTRO=[
+ ['Hoch oben auf der Alm, wo selbst die Gämsen mit der Seilbahn fahren, steht der Gasthof „Zum heiseren Hahn“. Heute ist das große <b>Wettjodeln</b>.',()=>gasthof],
+ ['Den Vorsitz führt <b>Kammersänger Bruno Brummer</b>. Er besitzt die „schönste Stimme zwischen Bodensee und Neusiedlersee“ (sagt er) und hat als Ehrenpräsident des Rechtschreibvereins <b>noch nie einen Fehler gemacht</b>.',()=>himmel(figur('brummer',130,30,150)+'<text x="70" y="80" font-size="34">🎵</text><text x="310" y="60" font-size="44">🎶</text>')],
+ ['Um <b>acht Uhr abends</b> reißt der Schneesturm die <b>Telefonleitung</b> ab. Handyempfang gibt es hier sowieso nicht. Niemand kommt herauf, niemand kommt hinunter.',()=>himmel(berge+L('M60 190V60 M330 190V80','#5f3a20',8)+L('M60 66 Q120 120 165 175 M330 86 Q280 100 235 185','#111',3)+'<text x="185" y="120" font-size="46">⚡</text>')],
+ ['Um neun singt Brummer noch „Die Forelle“. Alle sind plötzlich sehr müde. Am Morgen fehlt er beim Frühstück. Die Wirtin öffnet die Stube und schreit so schön, dass sie das Wettjodeln gewonnen hätte.',()=>himmel(figur('resi',140,35,130)+'<text x="35" y="90" font-size="42" fill="#ffc43d" font-weight="900">IIIIH!</text>')],
+ ['Brummer liegt neben dem Kachelofen, eine Riesenbeule am Kopf, mausetot. Die <b>Kuckucksuhr</b> hat er im Fallen mitgerissen. Sie ist stehengeblieben.',()=>himmel('<rect y="160" width="400" height="60" fill="#8a5530"/><rect x="30" y="40" width="100" height="125" rx="14" fill="#2f7d5b"/>'+[50,85,120].map(y=>L(`M40 ${y}h80`,'#bfe3d1',3)).join('')+E(215,170,70,22,'#1c1c22')+L('M270 165 l40-8 M272 178 l42 6','#1c1c22',13)+E(314,156,12,8,'#5f3a20')+E(318,185,12,8,'#5f3a20')+E(150,166,22,20,'#f4b9a0')+C(143,146,11,'#f08a7e')+L('M140 170 l8 6 M148 170 l-8 6')+uhr(570,330,70,34)+'<text x="150" y="128" font-size="24">💫</text>')],
+ ['Und aus der Tiefkühltruhe fehlt der große <b>Drei-Kilo-Apfelstrudel</b>. Steinhart gefroren. Fünf Gäste hatten einen Grund. <b>Eine oder einer war es.</b>',()=>himmel('<rect x="90" y="70" width="220" height="120" rx="12" fill="#e8eefc"/><rect x="100" y="84" width="200" height="94" rx="8" fill="#9fc6ee"/><rect x="130" y="112" width="140" height="42" rx="20" fill="none" stroke="#c4262e" stroke-width="4" stroke-dasharray="8 6"/><text x="200" y="140" font-size="24" text-anchor="middle" fill="#c4262e">?</text><text x="200" y="55" font-size="20" text-anchor="middle" fill="#fff">❄ Truhe ❄</text>')]
+];
+
+/* ---------- Spielstand ---------- */
+const NEU=()=>({stand:{},sc:'titel',intro:0,sterne:{},beweise:[],vers:'',rede:'',ton:true});
+let S=NEU();
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+let T={},zuletzt='karte';   /* T = Stand der offenen Station, S.stand = Stände aller Stationen */
+
+const BEWEIS={
+ strudel:['🥧','Der Drei-Kilo-Strudel fehlt: die Tatwaffe.'],
+ flecken:['🍑','Resis Schürze hat rote Flecken.'],
+ drohung:['📢','Adelheid rief: „Dich bring ich zum Schweigen!“'],
+ zahn:['🦷','Brummer hat Dr. Bohrers Goldzahn nicht bezahlt.'],
+ uhr:['🕤','Tatzeit: halb zehn.'],
+ zeugen:['🫙','Resi und Franz waren gemeinsam in der Küche.'],
+ telefon:['📵','Telefonat ohne Telefon: Die Leitung war seit acht tot.'],
+ zettel:['✏️','Der Türzettel hat die Fehler „nähmlich“ und „wider“ – wie Gustls Brief (und Bohrers Merkblatt).'],
+ zeit:['⏳','Gustl sprach beim Frühstück schon in der Vergangenheit: „Er war …“'],
+ brief:['🔥','Angebrannter Brief im Ofen: „… prüfe ich die …echnung … ist es aus zwischen uns!“'],
+ knopf:['⚪','Im Ofen lag ein weißer Knopf von einem Arztkittel.'],
+ fetzen:['🧩','Der fehlende Fetzen: „Abr“ – im Brief ging es um die Abrechnung.'],
+ welcherkeller:['🕳️','Dr. Bohrer tut, als wüsste er nichts von einem Keller. Das ist geschwindelt.'],
+ keller:['🎤','Adelheid und Bohrer übten um halb zehn heimlich Jodeln im Keller.']
+};
+function merke(k){if(!S.beweise.includes(k)){S.beweise.push(k);save();toast('🗂️ Neuer Beweis: '+BEWEIS[k][1]);}}
+function toast(t){const d=document.createElement('div');d.className='tafel';d.style.cssText='margin:.3rem auto;padding:.5rem 1rem;max-width:32rem';d.textContent=t;const box=$('#toasts');box.append(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),3200);}
+
+/* ---------- Ton ---------- */
+let ac=null,laufend=[];
+function audio(){if(!ac){const K=window.AudioContext||window.webkitAudioContext;if(K)ac=new K();}if(ac&&ac.state==='suspended')ac.resume();return ac;}
+function ton(f,start,dauer,typ='triangle',laut=.18){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+start;o.type=typ;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(laut,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+dauer);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dauer+.05);laufend.push(o);}
+const kling=ok=>{if(!S.ton)return;if(ok){ton(523,0,.15);ton(784,.1,.25);}else ton(140,0,.3,'sawtooth',.1);};
+const [c,d,e,f,g,a_,gt]=[261.6,293.7,329.6,349.2,392,440,196];
+const MELODIE=[[[c,1],[d,1],[e,1],[c,1]],[[e,1],[f,1],[g,2]],[[g,.5],[a_,.5],[g,.5],[f,.5],[e,1],[c,1]],[[c,1],[gt,1],[c,2]]];
+let uhren=[];
+function stopLied(){uhren.forEach(clearTimeout);uhren=[];laufend.forEach(o=>{try{o.stop();}catch(x){}});laufend=[];document.querySelectorAll('.zeile.jetzt').forEach(z=>z.classList.remove('jetzt'));}
+function spiel(strophen,kanon){
+  stopLied();audio();const B=.46;let t=0;
+  strophen.forEach(s=>MELODIE.forEach((z,i)=>{
+    uhren.push(setTimeout(()=>{document.querySelectorAll('.zeile.jetzt').forEach(x=>x.classList.remove('jetzt'));const el=document.getElementById(`z${s}-${i}`);if(el)el.classList.add('jetzt');},t*1000));
+    for(let w=0;w<2;w++)z.forEach(([hz,len])=>{ton(hz,t,len*B*.95);if(kanon)ton(hz,t+8*B,len*B*.95,'square',.05);t+=len*B;});
+  }));
+  uhren.push(setTimeout(stopLied,(t+(kanon?8*B:0))*1000));
+}
+
+/* ---------- Gerüst ---------- */
+const hud=()=>`<div class="hud"><span class="links">⭐ ${Object.values(S.sterne).reduce((x,y)=>x+y,0)} / 15</span><button data-a="karte">🏠 Gasthof</button><button data-a="buch">📖 Geschichte</button><button data-a="mappe">🗂️ Beweise (${S.beweise.length})</button><button data-a="leute">👥 Verdächtige</button><button data-a="ton">${S.ton?'🔊':'🔇'}</button><button data-a="neu">↺ Neu</button></div>`;
+const tipp=t=>`<div class="haxl">${face('haxl')}<div><button class="btn zwei" data-a="tipp">🤧 Tipp von Haxl</button><div id="tipp" hidden class="zettel">Hatschi! ${t}</div></div></div>`;
+const meld=(t,gut)=>{const m=$('#meld');if(!m)return;m.textContent=t;m.className='meldung '+(gut?'gut':'schlecht');};
+function falsch(t){T.fehler=(T.fehler||0)+1;kling(false);meld(t,false);const x=$('.tafel');if(x){x.classList.remove('wackel');void x.offsetWidth;x.classList.add('wackel');}}
+function richtig(t){kling(true);meld(t,true);}
+const leute=(ids,auswahl,akt)=>`<div class="leute">${ids.map(id=>`<button class="karte ${auswahl&&auswahl.includes(id)?'wahl':''}" data-a="${akt}" data-v="${id}">${face(id)}<b>${P[id].n}</b><small>${P[id].r}</small></button>`).join('')}</div>`;
+const VIER=['resi','gustl','adel','franz','bohrer'];
+const gleich=(x,y)=>x.length===y.length&&y.every(v=>x.includes(v));
+const um=(liste,v)=>liste.includes(v)?liste.filter(x=>x!==v):[...liste,v];
+
+const RAEUME={1:['🕵️','Gaststube','Verhöre'],2:['🚪','Stubentür','Der Zettel'],3:['🍳','Küche','Das Frühstück'],4:['🎵','Musikzimmer','Der Fahndungskanon'],5:['📔','Dr. Bohrers Zimmer','Das Tagebuch'],6:['⚖️','Tanzsaal','Die Versammlung']};
+const frei=n=>n===1||S.sterne[n-1]!==undefined;
+function raum(n,extra=''){const r=RAEUME[n],s=S.sterne[n],offen=frei(n);return `<button class="raum ${extra} ${offen?(s===undefined?'neu':''):'zu'}" data-a="raum" data-v="${n}"><span class="ic">${offen?r[0]:'🔒'}</span><b>${r[1]}</b><small>${r[2]}</small>${s!==undefined?`<span class="sterne">${n<6?'★'.repeat(s)+'☆'.repeat(3-s):'gelöst!'}</span>`:''}</button>`;}
+const ei=(ic,name,spruch,extra='')=>`<button class="raum deko ${extra}" data-a="ei" data-v="${spruch}"><span class="ic">${ic}</span><b>${name}</b></button>`;
+
+/* ---------- Bildschirme ---------- */
+const V={
+ titel:()=>`<div class="mitte"><h1 class="titel">Der Fall Heiserer Hahn</h1><p><b>Ein Sänger. Ein Sturm. Fünf Verdächtige. Und ein Strudel, der fehlt.</b></p></div><div class="szene">${gasthof}</div><p class="mitte"><button class="btn" data-a="start">${S.intro||Object.keys(S.sterne).length?'Weiterermitteln':'Fall annehmen'} ▶</button></p><p class="mitte"><small>Ein Krimispiel für Teams von 4 bis 5. Ton einschalten! Gespeichert wird nur auf diesem Gerät.</small></p>`,
+ intro:()=>{const[text,bild]=INTRO[S.intro];return `<div class="szene">${bild()}</div><div class="tafel"><p style="font-size:1.2rem">${text}</p><p class="mitte">${S.intro?'<button class="btn zwei" data-a="zurueck">◀</button>':''}<button class="btn" data-a="weiter">${S.intro<INTRO.length-1?'Weiter ▶':'Ermittlungen aufnehmen 🔍'}</button></p></div>`;},
+ buch:()=>hud()+`<div class="tafel"><h2>📖 Was bisher geschah</h2>${INTRO.map(([t])=>`<p>${t}</p>`).join('')}<button class="btn" data-a="zurueckHin">Zurück</button></div>`,
+ karte:()=>hud()+`<div class="haus"><div class="dach"><span class="schild">Zum heiseren Hahn</span></div>
+  <div class="stock" style="grid-template-columns:1fr 1fr">${raum(5)}${ei('🛏️','Gästezimmer','Hinter einer Tür schnarcht es, hinter einer anderen niest jemand. Hier findet ihr gerade nichts.')}</div>
+  <div class="stock" style="grid-template-columns:repeat(4,1fr)">${raum(3)}${raum(2)}${raum(1)}${raum(4)}</div>
+  <div class="stock" style="grid-template-columns:2fr 1fr">${raum(6)}${ei('🕳️','Keller','Keller? Welcher Keller? Man hört ganz leise: „Holladi…“','keller')}</div></div>
+  <p class="mitte"><b>${S.sterne[6]!==undefined?'Fall gelöst! 🏆':'Tippt auf den leuchtenden Raum.'}</b></p>`,
+ leute:()=>hud()+`<p class="mitte"><span class="schild">Die Verdächtigen</span></p><div class="leute">${VIER.map(id=>`<div class="karte" style="cursor:default">${face(id)}<b>${P[id].n}</b><small>${P[id].r}</small><small style="margin-top:.4rem">${P[id].motiv}</small></div>`).join('')}</div><p class="mitte"><button class="btn" data-a="zurueckHin">Zurück</button></p>`,
+ mappe:()=>hud()+`<div class="tafel"><h2>🗂️ Beweismappe</h2>${S.beweise.length?S.beweise.map(k=>`<div class="beweis">${BEWEIS[k][0]} ${BEWEIS[k][1]}</div>`).join(''):'<p>Noch leer. Ab an die Arbeit!</p>'}<button class="btn" data-a="zurueckHin">Zurück</button></div>`,
+ r1,r2,r3,r4,r5,r6,ende
+};
+
+/* ---- 1: Verhöre ---- */
+const AUSSAGE={
+ resi:['Ja, er hat nicht gezahlt, der Gfrast!','Aber von neun bis zehn hab ich mit dem Franz in der Küche Marillenmarmelade eingekocht.','Schauen S’ meine Schürze an: alles Marille.'],
+ adel:['Er hat mein Lied gestohlen!','Ja, ich habe gerufen: „Dich bring ich noch zum Schweigen!“','Aber um neun bin ich schlafen gegangen.'],
+ franz:['Von neun bis zehn habe ich neben der Resi im Marmeladetopf gerührt.','Sie hat gesagt: sonst kein Nachtmahl.','Mein Arm spürt es noch.'],
+ bohrer:['Ich? Geschlafen. Tief und fest.','Im Keller war ich nicht.','Welcher Keller? Ich kenne gar keinen Keller.'],
+ gustl:['Der arme Bruno! Ich war ab neun in meinem Zimmer.','Ich habe bis zehn mit meiner Mutter telefoniert.','Ich kümmere mich doch nur um sein Geld, ich habe ja nichts davon.']
+};
+function r1(){
+  T.gehoert=T.gehoert||[];T.schritt=T.schritt||1;T.min=T.min===undefined?480:T.min;T.wahl=T.wahl||[];
+  let h=hud()+`<p class="mitte"><span class="schild">🕵️ Die Verhöre</span></p><div class="tafel">`;
+  if(T.schritt===1){h+=`<p>Befragt alle fünf. <b>Fällt euch ein Satz auf, der nicht stimmen kann? Tippt ihn an!</b></p>${`<div class="leute">${VIER.map(id=>`<button class="karte ${T.gehoert.includes(id)?'gehoert':''} ${T.wer===id?'wahl':''}" data-a="befragen" data-v="${id}">${face(id)}<b>${P[id].n}</b></button>`).join('')}</div>`}`;
+    if(T.wer)h+=`<div class="sprech">${face(T.wer)}<div class="blase">${AUSSAGE[T.wer].map((s,i)=>`<span class="satz" data-a="einspruch" data-v="${T.wer}${i}">${s}</span>`).join(' ')}</div></div>`;
+    if(T.gehoert.length===5)h+=`<button class="btn" data-a="s1" data-v="2">Alle befragt – weiter ▶</button>`;}
+  if(T.schritt===2){const hh=Math.floor(T.min/60)%12||12;h+=`<p>Die Kuckucksuhr ist beim Sturz stehengeblieben. <b>Um wie viel Uhr am Abend war das?</b></p><div style="display:flex;gap:2rem;justify-content:center;flex-wrap:wrap"><div class="mitte">Die kaputte Uhr<svg viewBox="0 0 100 100" width="150">${uhr(570,50,50,40)}</svg></div><div class="mitte">Schreibt die Zeit als <b>Stunden:Minuten</b><br>im 24-Stunden-Format, z. B. <b>16:45</b><br><input id="zeit" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="__:__" size="8"><br><button class="btn" data-a="zeit">Prüfen</button></div></div>`;}
+  if(T.schritt===3)h+=`${VIER.map(id=>`<div class="sprech">${face(id)}<div class="blase"><b>${P[id].n}:</b> ${AUSSAGE[id].join(' ')}</div></div>`).join('')}<p><b>Wer hat für halb zehn KEINEN Zeugen?</b> Wählt alle aus.</p>${leute(VIER,T.wahl,'w1')}<button class="btn" data-a="zeugen">Prüfen</button>`;
+  return h+`<div id="meld" class="meldung"></div></div>`+tipp(T.schritt===1?'Vergleicht jeden Satz mit dem, was ihr schon wisst. Und: Es schwindelt mehr als eine Person.':T.schritt===2?'Am Abend zählt man weiter: Aus 1 Uhr wird 13 Uhr, aus 2 Uhr wird 14 Uhr …':'Wer nennt jemanden, der dabei war – und wird von dem auch genannt?');
+}
+/* ---- 2: Zettel ---- */
+const TUER='Psst! Ich übe nähmlich. Bitte erst morgen wider stören! Bruno';
+const PROBEN=[['resi','Speisekarte','Heute Kaiserschmaren mit Zwetschkenröster. Nachschlag nur gegen Barzalung!',['Kaiserschmaren','Barzalung']],
+ ['gustl','Brief','Die Gage wurde nähmlich schon ausbezahlt. Bitte fragen Sie nicht immer wider nach!',['nähmlich','wider']],
+ ['adel','Probenplan','Erst atmen, dann jodeln. Wer zu spät komt, muss den Refrain wiederholen.',['komt']],
+ ['franz','Postkarte','Liebe Tante, hier schneit es fürchterlich, ich sitze fest. Fiele Grüsse!',['Fiele','Grüsse']],
+ ['bohrer','Merkblatt','Täglich putzen, nähmlich auch hinten. Kommen Sie in einem halben Jahr wider!',['nähmlich','wider']]];
+const nackt=w=>w.replace(/[.,!?]/g,'');
+const woerter=(text,an,akt,key)=>text.split(' ').map((w,i)=>`<button class="wort ${an.includes(i)?'an':''}" data-a="${akt}" data-v="${key}:${i}">${w}</button>`).join(' ');
+const markiert=(text,an)=>an.map(i=>nackt(text.split(' ')[i]));
+const anstreichen=(text,falsche)=>text.split(' ').map(w=>falsche.includes(nackt(w))?`<mark>${w}</mark>`:w).join(' ');
+function r2(){
+  T.schritt=T.schritt||1;T.an=T.an||[];T.p=T.p||PROBEN.map(()=>[]);T.ok=T.ok||[];T.wahl=T.wahl||[];
+  let h=hud()+`<p class="mitte"><span class="schild">🚪 Der Zettel an der Tür</span></p><div class="tafel">`;
+  if(T.schritt<4){h+=`<div class="zettel" style="font-size:1.3rem">${T.schritt===1?woerter(TUER,T.an,'wt','t'):TUER}</div>`;}
+  if(T.schritt===1)h+=`<p><b>Jagt die zwei Fehler!</b> Tippt die falschen Wörter an.</p><button class="btn" data-a="tuer">Prüfen</button>`;
+  if(T.schritt===2)h+=`<p><b>Schreibt die beiden Wörter richtig:</b></p><p>nähmlich → <input id="k1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" size="10"><br><br>wider → <input id="k2" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" size="10"> <small>(hier im Sinn von „noch einmal“)</small></p><button class="btn" data-a="korr">Prüfen</button>`;
+  if(T.schritt===3)h+=`<p><b>Warum kann Brummer diesen Zettel nicht geschrieben haben?</b></p>${['Er hatte keinen Stift.','Er hat noch nie einen Rechtschreibfehler gemacht.','Er jodelt nie am Abend.'].map((t,i)=>`<button class="btn zwei" data-a="warum" data-v="${i}">${t}</button>`).join('<br>')}`;
+  if(T.schritt===4)h+=`<p><b>Schriftproben!</b> Tippt in jedem Zettel <b>alle</b> Fehler an und drückt „Prüfen“. Fertig: ${T.ok.length} von 5.</p>${PROBEN.map(([id,art,text],k)=>`<div class="zettel ${T.ok.includes(k)?'ok':''}"><b>${art} von ${P[id].n}</b><br>${T.ok.includes(k)?text+' ✅':woerter(text,T.p[k],'wp',k)+`<br><button class="btn zwei" data-a="probe" data-v="${k}">Prüfen</button>`}</div>`).join('')}`;
+  if(T.schritt===5)h+=`<div class="zettel"><b>Der Türzettel</b><br>${anstreichen(TUER,['nähmlich','wider'])}</div>${PROBEN.map(([id,art,text,soll])=>`<div class="zettel ok"><b>${art} von ${P[id].n}</b><br>${anstreichen(text,soll)}</div>`).join('')}<p>Der Türzettel hatte <b>nähmlich</b> und <b>wider</b>. <b>Wer macht genau diese zwei Fehler?</b> Wählt alle.</p>${leute(VIER,T.wahl,'w2')}<button class="btn" data-a="schrift">Prüfen</button>`;
+  return h+`<div id="meld" class="meldung"></div></div>`+tipp('„Nämlich“ kommt von „Name“. Und „wider“ ohne e heißt „gegen“.');
+}
+/* ---- 3: Frühstück ---- */
+const FRUEH=[['resi','Wo {0} der Herr Kammersänger? Sein Ei {1} kalt.',[['bleibt','Präsens'],['wird','Präsens']]],
+ ['franz','Sicher {0} er noch. Gestern {1} er lange {1}.',[['schläft','Präsens'],['hat … gesungen','Perfekt',['hat','gesungen']]]],
+ ['gustl','Er {0} so ein großzügiger Mensch. Ich {1} ihn wirklich gern.',[['war','Präteritum'],['hatte','Präteritum']]],
+ ['adel','Früher {0} er wirklich schön. Heute {1} er wie eine verstopfte Gießkanne.',[['sang','Präteritum'],['klingt','Präsens']]],
+ ['bohrer','Nach dem Frühstück {0} ich seinen Goldzahn {0}. Den {1} er noch immer nicht {1}.',[['werde … anschauen','Futur',['werde','anschauen']],['hat … bezahlt','Perfekt',['hat','bezahlt']]]]];
+const FAELLE=[['___ Strudel wiegt drei Kilo.','Der'],['Die Härte ___ Strudels ist gewaltig.','des'],['Resi trauert ___ Strudel nach.','dem'],['Jemand hat ___ Strudel aus der Truhe genommen.','den']];
+function r3(){
+  T.schritt=T.schritt||1;T.ok=T.ok||[];T.f=T.f||[];
+  let h=hud()+`<p class="mitte"><span class="schild">🍳 Das Frühstück</span></p><div class="tafel">`;
+  if(T.schritt<3)h+=`<p>Das wurde um <b>halb acht</b> gesagt – <b>bevor</b> jemand die Stube geöffnet hat.</p>`;
+  if(T.schritt===1){h+=`<p><b>Tippt ein gelbes Verb an und wählt die Zeitform.</b></p>`;}
+  if(T.schritt<3)h+=FRUEH.map(([id,satz,verben],i)=>{const z=[0,0];return `<div class="sprech">${face(id)}<div class="blase"><b>${P[id].n}:</b> ${satz.replace(/\{(\d)\}/g,(m,n)=>{const v=verben[n],k=i+'-'+n,teil=v[2]?v[2][z[n]++]:v[0],ok=T.ok.includes(k);return `<button class="chip ${ok?'ok':''} ${T.akt===k?'aktiv':''}" data-a="verb" data-v="${k}">${teil}${ok?' ✓':''}</button>`;})}${T.akt&&T.akt.startsWith(i+'-')?`<div>${['Präsens','Präteritum','Perfekt','Futur'].map(z=>`<button class="btn zwei" data-a="zform" data-v="${z}">${z}</button>`).join('')}</div>`:''}</div></div>`;}).join('');
+  if(T.schritt===2)h+=`<p><b>Wer spricht über Brummer so, als gäbe es ihn nicht mehr?</b></p>${leute(VIER,[],'w3')}`;
+  if(T.schritt===3)h+=`<p><b>Die Tatwaffe in vier Fällen!</b> Tippt so oft auf die Lücke, bis der richtige Artikel dasteht.</p>${FAELLE.map(([s],i)=>`<p>🥧 ${s.replace('___',`<button class="chip" data-a="fall" data-v="${i}">${T.f[i]||'___'}</button>`)}</p>`).join('')}<button class="btn" data-a="faelle">Prüfen</button>`;
+  return h+`<div id="meld" class="meldung"></div></div>`+tipp(T.schritt===2?'Lest bei jeder Person ALLE Sätze.':T.schritt===3?'Frage: Wer oder was? Wessen? Wem? Wen oder was?':'Präteritum: ein Wort (sang). Perfekt: „haben/sein“ und Partizip (hat gesungen).');
+}
+/* ---- 4: Kanon und Ofen ---- */
+const LIED=[['O-je, Bruno,','nicht mehr froh,','still ist nun die Stube,','ohne Ton.'],['Frost am Fenster,','Schnee im Haar,','keiner will’s gewesen','sein, na klar!'],['Einer lügt hier,','frech und dreist,','sucht in allen Ecken,','sucht mit Geist!'],['Nun, ihr Schlauen,','seht hinein,','Stille kann erzählen.','Wer mag’s sein?']];
+function ofen(offen){return `<div class="ofen"><svg viewBox="0 0 170 180"><rect x="15" y="10" width="140" height="160" rx="24" fill="#2f7d5b"/>${[40,70,140].map(y=>L(`M25 ${y}h120`,'#bfe3d1',3)).join('')}<rect x="50" y="85" width="70" height="48" rx="8" fill="${offen?'#14100c':'#555'}"/>${offen?E(85,122,28,9,'#ff7a1a')+'<rect x="68" y="98" width="36" height="24" fill="#fdf3da" transform="rotate(-8 85 110)"/>'+Q('M68 98 l10 8 l-4 6 l-9 2Z','#3a2418')+C(106,120,6,'#fff','stroke="#999" stroke-width="1.5"')+C(104,119,1,'#777')+C(108,121,1,'#777'):C(108,109,4,'#ffc43d')}</svg></div>`;}
+function r4(){
+  let h=hud()+`<p class="mitte"><span class="schild">🎵 Der Fahndungskanon</span></p><div class="tafel">`;
+  if(!T.offen){h+=`<p>Haxl kann nicht sprechen, aber sie schiebt euch ein Liedblatt zu. <b>Singt mit!</b> (Melodie „Bruder Jakob“, jede Zeile zweimal)</p><p><button class="btn" data-a="lied" data-v="alle">▶ Alle Strophen</button><button class="btn zwei" data-a="lied" data-v="kanon">👥 Als Kanon</button><button class="btn zwei" data-a="stopp">⏹</button></p>
+   <div class="lied">${LIED.map((s,i)=>`<p><button class="chip" data-a="lied" data-v="${i}">▶</button> ${s.map((z,k)=>`<span class="zeile" id="z${i}-${k}">${z}</span>`).join(' ')}</p>`).join('')}</div>
+   <p><b>Im Lied steckt ein Versteck. Wo sucht ihr?</b> <input id="wort" autocomplete="off" autocorrect="off" spellcheck="false" size="10"> <button class="btn" data-a="versteck">Dort suchen!</button></p>`;}
+  else h+=`${ofen(true)}<div class="zettel" style="background:linear-gradient(120deg,#fff1cf 60%,#6b4a2a)">… morgen früh prüfe ich die …echnung. Stimmt auch nur ein Euro nicht, ist es aus zwischen uns!<br><b>B. Brummer</b></div><p style="font-size:1.15rem">Und was liegt da in der Asche? <b>Ein weißer Knopf!</b> Nur eine Person im Haus trägt einen weißen Kittel …</p><div class="sprech">${face('bohrer')}<div class="blase">„Ähm … ist es hier drin nicht furchtbar heiß?“</div></div><p><b>Überlegt:</b> Wer alles könnte mit der „…echnung“ gemeint sein?</p><p><b>Bonus:</b> Dichtet eine fünfte Strophe über jemanden Verdächtigen (Silben: 4 / 3 / 6 / 3) und singt sie vor!</p><textarea id="vers" rows="4" data-feld="vers">${esc(S.vers)}</textarea><button class="btn" data-a="fertig" data-v="4">Beweis einpacken ▶</button>`;
+  return h+`<div id="meld" class="meldung"></div></div>`+tipp('Lest das Lied einmal nicht nur von links nach rechts, sondern auch von oben nach unten.');
+}
+/* ---- 5: Tagebuch ---- */
+const CODE='NOV NUEN SIB NHEZ RHU EMIEHEG EDNUTSLEDOJ IEB DIEHLEDA MI RELLEK DNAMEIN FRAD SE NERHAFRE'.split(' ');
+const klar=w=>w.split('').reverse().join('');
+function r5(){
+  T.w=T.w||[];T.wahl=T.wahl||[];
+  let h=hud()+`<p class="mitte"><span class="schild">📔 Das geheime Tagebuch</span></p><div class="tafel">`;
+  if(T.fetzen)h+=`<div class="sprech">${face('bohrer')}<div class="blase">„Na gut! Der Knopf ist mir am Nachmittag beim Einheizen in den Ofen gefallen. Aber schaut, was die ganze Zeit an meinem Ärmel geklebt ist …“</div></div><div class="zettel" style="font-size:2rem;text-align:center;max-width:9rem;margin-inline:auto">Abr</div><p><b>Ein verkohlter Papierfetzen.</b> Wohin gehört er?</p><button class="btn" data-a="fertig" data-v="5">Fetzen einpacken ▶</button>`;
+  else if(!T.fertig)h+=`<p>Unter Dr. Bohrers Kopfpolster! <b>Knackt die Geheimschrift, Wort für Wort.</b></p><div class="code">${CODE.map((w,i)=>`<label>${w}<input data-code="${i}" value="${esc(T.w[i]||'')}" class="${(T.w[i]||'').toUpperCase()===klar(w)?'ok':''}" autocomplete="off" autocorrect="off" spellcheck="false"></label>`).join('')}</div>`;
+  else h+=`<div class="zettel">Von neun bis zehn Uhr geheime Jodelstunde bei Adelheid im Keller.<br>Niemand darf es erfahren!</div><p><b>Wer ist damit aus dem Schneider?</b> Wählt alle.</p>${leute(VIER,T.wahl,'w5')}<button class="btn" data-a="keller">Prüfen</button><p><small><b>Schauspiel-Bonus:</b> Zeigt als Standbild ohne Worte, was um halb zehn im Keller los war!</small></p>`;
+  return h+`<div id="meld" class="meldung"></div></div>`+tipp('Haltet das Wort vor einen Spiegel – oder lest von hinten.');
+}
+/* ---- 6: Versammlung ---- */
+const PUNKTE=['telefon','zettel','zeit','brief','fetzen'];
+function r6(){
+  T.schritt=T.schritt||1;T.bw=T.bw||[];
+  let h=hud()+`<p class="mitte"><span class="schild">⚖️ „Ich habe euch alle hier versammelt …“</span></p><div class="tafel">`;
+  if(T.schritt===1){h+=`<p><b>1. Wer war es?</b></p>${leute(VIER,T.taeter?[T.taeter]:[],'w6')}<p><b>2. Legt genau drei Beweise auf den Tisch, die diese Person überführen:</b></p>${S.beweise.map(k=>`<button class="beweis ${T.bw.includes(k)?'wahl':''}" data-a="bw" data-v="${k}">${BEWEIS[k][0]} ${BEWEIS[k][1]}</button>`).join('')}<p><button class="btn" data-a="anklage">☝️ Anklagen!</button></p>`;}
+  else h+=`<p>Treffer! Jetzt kommt euer großer Auftritt. <b>Schreibt die Schlussrede und haltet sie vor der Klasse</b> – mit Kunstpause und ausgestrecktem Zeigefinger. Erklärt Motiv, Tatwaffe und Beweise.</p><textarea rows="9" data-feld="rede" placeholder="Ich habe euch alle hier versammelt, weil …">${esc(S.rede)}</textarea><p id="kraft">${kraft()}</p><button class="btn" data-a="gestehen">Rede gehalten – Geständnis anhören ▶</button>`;
+  return h+`<div id="meld" class="meldung"></div></div>`+tipp('Ein Motiv allein beweist nichts. Sucht Dinge, die nur die Täterin oder der Täter getan haben kann.');
+}
+function kraft(){const n=(S.rede.toLowerCase().match(/\b(weil|denn|deshalb|daher)\b/g)||[]).length;return 'Beweiskraft: '+'💥'.repeat(Math.min(n,5))+'▫️'.repeat(Math.max(0,5-n))+' <small>(Begründet mit „weil, denn, deshalb, daher“.)</small>';}
+function ende(){
+  const s=Object.entries(S.sterne).filter(([k])=>k<6).reduce((x,[,y])=>x+y,0);
+  return hud()+`<div class="mitte"><h1 class="titel">Fall gelöst!</h1></div><div class="tafel"><div class="sprech">${face('gustl')}<div class="blase">„Er wollte mich entlassen. Und der Strudel lag so griffbereit da.“</div></div>
+  <p>Jahrelang hat die reizende Managerin Brummers Gagen verwaltet und kräftig in die eigene Tasche gesteckt. Dann kam sein Brief. Kurz vor halb zehn holte sie den Strudel aus der Truhe. <b>Bumm.</b> Den Brief warf sie in den Ofen, den Zettel hängte sie an die Tür, und den Strudel legte sie zum Auftauen auf die Ofenbank.</p>
+  <p>Und der weiße Knopf? Den hatte Dr. Bohrer wirklich nur beim Einheizen verloren.</p>
+  <p>Dann fragt Gustl höflich, ob jemand ein Stück möchte. Er sei jetzt aufgetaut.</p>
+  <p>🎤 <b>Franz Stempel gewinnt das Wettjodeln.</b> Er war der einzige Teilnehmer.</p>
+  <h2 class="mitte">${s>=13?'🏆 Meisterschnüffler':s>=9?'🥈 Oberspürnasen':'🥉 Tapfere Hilfssheriffs'}</h2><p class="mitte"><span class="sterne">${s} von 15 Sternen</span></p>
+  <p class="mitte"><button class="btn" data-a="karte">Zurück zum Gasthof</button></p></div>`;
+}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+
+function zeige(oben){
+  $('#app').innerHTML=V[S.sc]();
+  $('#app').classList.toggle('frisch',!!oben);
+  if(oben)window.scrollTo(0,0);
+  save();
+}
+function gehe(sc){stopLied();S.sc=sc;if(sc==='karte'||/^r\d/.test(sc))zuletzt=sc;T=S.stand[sc]||(S.stand[sc]={});zeige(true);}
+function konfetti(){for(let i=0;i<60;i++){const k=document.createElement('i');k.className='konfetti';k.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360} 90% 60%);animation-delay:${Math.random()*.8}s`;document.body.append(k);setTimeout(()=>k.remove(),3600);}}
+function fertig(n){
+  const fz=T.fehler||0,s=fz<=1?3:fz<=4?2:1;
+  delete S.stand['r'+n];
+  if(n===4&&!S.beweise.includes('brief'))merke('brief');
+  S.sterne[n]=Math.max(S.sterne[n]||0,s);gehe('karte');konfetti();kling(true);
+  toast('Station geschafft! '+'★'.repeat(s));
+}
+
+/* ---------- Aktionen ---------- */
+const A={
+ start:()=>gehe(S.intro>=INTRO.length-1||Object.keys(S.sterne).length?'karte':'intro'),
+ weiter:()=>{if(S.intro<INTRO.length-1){S.intro++;zeige(true);}else{['strudel','flecken','drohung','zahn'].forEach(k=>{if(!S.beweise.includes(k))S.beweise.push(k);});gehe('karte');}},
+ zurueck:()=>{S.intro--;zeige(true);},
+ karte:()=>gehe('karte'),zurueckHin:()=>gehe(zuletzt),mappe:()=>gehe('mappe'),buch:()=>gehe('buch'),leute:()=>gehe('leute'),
+ ton:()=>{S.ton=!S.ton;if(!S.ton)stopLied();save();document.querySelector('[data-a="ton"]').textContent=S.ton?'🔊':'🔇';},
+ neu:()=>{if(!confirm('Spielstand auf diesem Gerät löschen und von vorne beginnen?'))return;try{localStorage.removeItem(KEY);}catch(x){}S=NEU();zuletzt='karte';gehe('titel');},
+ tipp:()=>{$('#tipp').hidden=false;},
+ ei:v=>toast(v),
+ raum:v=>{const n=+v;if(!frei(n)){kling(false);toast('🔒 Zuerst die Station davor lösen!');return;}gehe('r'+n);},
+ befragen:v=>{T.wer=v;if(!T.gehoert.includes(v))T.gehoert.push(v);zeige();},
+ einspruch:v=>{if(v==='gustl1'){merke('telefon');richtig('⚡ EINSPRUCH! Die Telefonleitung ist seit acht Uhr tot – und Handyempfang gibt es nicht!');}else if(v==='bohrer2'){merke('welcherkeller');richtig('⚡ EINSPRUCH! Welcher Keller? Der Gasthof hat sehr wohl einen – man sieht ihn auf der Karte!');}else if(v.indexOf('bohrer')===0)meld('Hm, sehr nervös … aber noch kein Beweis.',false);else meld('Daran ist nichts zu rütteln – jedenfalls vorerst.',false);},
+ s1:v=>{T.schritt=+v;zeige(true);},
+ zeit:()=>{const x=$('#zeit').value.toLowerCase().replace(/[^a-zäöü0-9:.]/g,'').replace(/uhr$/,'');if(['halbzehn','einhalbzehn','neunuhrdreißig','21:30','21.30','2130','9:30','9.30','09:30','09.30'].includes(x)){merke('uhr');kling(true);T.schritt=3;zeige();}else falsch('Noch nicht. Schaut genau auf beide Zeiger – und denkt daran: Es war Abend. Format z. B. 16:45.');},
+ w1:v=>{T.wahl=um(T.wahl,v);zeige();},
+ zeugen:()=>{if(gleich(T.wahl,['adel','bohrer','gustl'])){merke('zeugen');fertig(1);}else falsch('Da stimmt etwas nicht. Lest die Aussagen noch einmal.');},
+ wt:v=>{T.an=um(T.an,+v.split(':')[1]);zeige();},
+ tuer:()=>{if(gleich(markiert(TUER,T.an),['nähmlich','wider'])){kling(true);T.schritt=2;zeige();}else falsch('Genau zwei Wörter sind falsch.');},
+ korr:()=>{const a=$('#k1').value.trim().toLowerCase(),b=$('#k2').value.trim().toLowerCase();if(a==='nämlich'&&b==='wieder'){kling(true);T.schritt=3;zeige();}else falsch(a!=='nämlich'?'Das erste Wort stimmt noch nicht.':'Das zweite Wort stimmt noch nicht.');},
+ warum:v=>{if(v==='1'){kling(true);T.schritt=4;zeige(true);}else falsch('Lest nach, was Brummer so besonders gut konnte.');},
+ wp:v=>{const[k,i]=v.split(':').map(Number);T.p[k]=um(T.p[k],i);zeige();},
+ probe:v=>{const k=+v,[,,text,soll]=PROBEN[k],ist=markiert(text,T.p[k]);if(gleich(ist,soll)){T.ok.push(k);kling(true);if(T.ok.length===5)T.schritt=5;zeige();}else falsch(`Noch nicht: In diesem Zettel ${soll.length===1?'steckt 1 Fehler':'stecken '+soll.length+' Fehler'}.`);},
+ w2:v=>{T.wahl=um(T.wahl,v);zeige();},
+ schrift:()=>{if(gleich(T.wahl,['bohrer','gustl'])){merke('zettel');fertig(2);}else falsch('Vergleicht die grünen Zettel noch einmal.');},
+ verb:v=>{if(T.ok.includes(v))return;T.akt=v;zeige();},
+ zform:v=>{const[i,n]=T.akt.split('-').map(Number);if(FRUEH[i][2][n][1]===v){T.ok.push(T.akt);T.akt=null;kling(true);if(T.ok.length===10)T.schritt=2;zeige();}else falsch('Das ist eine andere Zeitform.');},
+ w3:v=>{if(v==='gustl'){merke('zeit');T.schritt=3;zeige(true);}else falsch(v==='adel'?'Lest weiter: „Heute KLINGT er …“ – für Adelheid lebt er noch.':'Diese Person rechnet noch mit ihm.');},
+ fall:v=>{const art=['Der','des','dem','den'],i=+v;T.f[i]=art[(art.indexOf(T.f[i])+1)%4];zeige();},
+ faelle:()=>{const f=FAELLE.filter(([,x],i)=>T.f[i]!==x).length;if(!f)fertig(3);else falsch(f+(f===1?' Lücke stimmt':' Lücken stimmen')+' noch nicht.');},
+ lied:v=>{spiel(v==='alle'||v==='kanon'?[0,1,2,3]:[+v],v==='kanon');},
+ stopp:()=>stopLied(),
+ versteck:()=>{const x=$('#wort').value.trim().toLowerCase();if(x.includes('ofen')){stopLied();T.offen=true;merke('brief');merke('knopf');kling(true);zeige(true);}else falsch('Dort ist nichts. Das Lied sagt mehr, als man beim Singen merkt.');},
+ fertig:v=>fertig(+v),
+ w5:v=>{T.wahl=um(T.wahl,v);zeige();},
+ keller:()=>{if(gleich(T.wahl,['adel','bohrer'])){merke('keller');merke('fetzen');kling(true);T.fetzen=true;zeige(true);}else falsch('Wer war laut Tagebuch im Keller?');},
+ w6:v=>{T.taeter=v;zeige();},
+ bw:v=>{T.bw=um(T.bw,v);zeige();},
+ anklage:()=>{
+   const nein={resi:'Resi hat mit Franz Marmelade gekocht!',franz:'Franz hat doch mit Resi im Topf gerührt!',adel:'Adelheid war im Keller und hat Jodeln unterrichtet!',bohrer:'Dr. Bohrer war im Keller und hat gejodelt. Der Knopf fiel schon am Nachmittag in den Ofen!'};
+   if(!T.taeter)return falsch('Zuerst eine Person auswählen.');
+   if(T.taeter!=='gustl')return falsch('Haxl niest entrüstet: '+nein[T.taeter]);
+   if(T.bw.length!==3)return falsch('Genau drei Beweise – ihr habt '+T.bw.length+'.');
+   const schwach=T.bw.find(k=>!PUNKTE.includes(k));
+   if(schwach)return falsch('Zu schwach: „'+BEWEIS[schwach][1]+'“ überführt Gustl nicht.');
+   kling(true);T.schritt=2;zeige(true);konfetti();},
+ gestehen:()=>{S.sterne[6]=S.sterne[6]||0;gehe('ende');konfetti();}
+};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.v);});
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.dataset.feld){S[t.dataset.feld]=t.value;save();if(t.dataset.feld==='rede')$('#kraft').innerHTML=kraft();}
+  if(t.dataset.code!==undefined){const i=+t.dataset.code;T.w[i]=t.value.trim();save();const ok=T.w[i].toUpperCase()===klar(CODE[i]);if(ok&&!t.classList.contains('ok'))kling(true);t.classList.toggle('ok',ok);
+    if(CODE.every((w,k)=>(T.w[k]||'').toUpperCase()===klar(w))){T.fertig=true;zeige(true);}}
+});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Enter'||ev.target.tagName!=='INPUT')return;const id=ev.target.id,m={zeit:'zeit',k1:'korr',k2:'korr',wort:'versteck'}[id];if(m)A[m]();});
+
+/* Schnee */
+for(let i=0;i<45;i++){const s=document.createElement('i'),g=2+Math.random()*5;s.style.cssText=`left:${Math.random()*100}%;width:${g}px;height:${g}px;animation-duration:${6+Math.random()*10}s;animation-delay:-${Math.random()*12}s`;$('#schnee').append(s);}
+if(!V[S.sc])S.sc='titel';
+gehe(S.sc);
+</script>
+</body>
+</html>
